@@ -3,7 +3,7 @@
     <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="assets/header-dark.png">
     <source media="(prefers-reduced-motion: reduce)" srcset="assets/header-light.png">
     <source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.gif">
-    <img src="assets/header-light.gif" width="1120" height="252" alt="Junyu Guo (@desug)">
+    <img src="assets/header-light.gif" alt="Junyu Guo (@desug)">
   </picture>
 </h1>
 
