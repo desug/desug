@@ -1,68 +1,89 @@
 <picture>
-  <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="assets/lake-dark.png">
-  <source media="(prefers-reduced-motion: reduce)" srcset="assets/lake-light.png">
-  <source media="(prefers-color-scheme: dark)" srcset="assets/lake-dark.gif">
-  <img src="assets/lake-light.gif" width="100%" alt="Junyu Guo (@desug) · 全栈开发 · 教培业务系统与 AI Agent">
+  <source media="(prefers-color-scheme: dark) and (prefers-reduced-motion: reduce)" srcset="assets/desug-dark-still.png">
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/desug-light-still.png">
+  <source media="(prefers-color-scheme: dark)" srcset="assets/desug-dark.png">
+  <img src="assets/desug-light.png" width="100%" alt="Junyu Guo (@desug)">
 </picture>
 
-我为培训机构开发小程序，让学生能查每一笔课时变动，也让教务人员能用自然语言查余额、找规则。我的工作涵盖管理员端和学生端开发、业务 API、数据库迁移、回归测试与部署验证。
+我做全栈开发，主要用 Python 和 Vue。  
+给培训机构写过一套课时管理小程序，也做了个帮老师查课时、找补课规定的 AI 助手。
 
-[个人网站 ↗](https://gjy.jinbi.xin)　·　[精选项目](#精选项目)　·　[工程细节](#工程细节)　·　[技术栈](#技术栈)
+[个人网站 ↗](https://gjy.jinbi.xin) · [全部仓库 ↗](https://github.com/desug?tab=repositories) · [开发笔记](#开发笔记) · [技术栈](#技术栈)
 
-## 精选项目
+## 项目
 
-<img align="right" src="assets/books.png" width="84" alt="">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/ledger-dark.png">
+  <img align="right" width="60" src="assets/ledger-light.png" alt="">
+</picture>
 
 ### [Jinbi Lesson 课时管理系统](https://github.com/desug/jinbi-lesson-management)
 
-管理员加扣课时，学生查看分科余额。用 **MySQL 行锁和事务**保证余额与流水同步更新。
+老师记录课时，学生可以查到各科余额和每一笔明细。  
+加课、扣课时，系统在同一个事务里更新余额、写入流水。
 
-`Vue 2` `UniApp` `FastAPI` `MySQL`
+<sub>UniApp / Vue 2 / FastAPI / MySQL</sub>
 
-[查看源码](https://github.com/desug/jinbi-lesson-management)　·　[系统架构](https://github.com/desug/jinbi-lesson-management/blob/main/docs/ARCHITECTURE.md)　·　[部署说明](https://github.com/desug/jinbi-lesson-management/blob/main/docs/DEPLOYMENT.md)
+[源码 ↗](https://github.com/desug/jinbi-lesson-management) · [系统架构](https://github.com/desug/jinbi-lesson-management/blob/main/docs/ARCHITECTURE.md) · [部署说明](https://github.com/desug/jinbi-lesson-management/blob/main/docs/DEPLOYMENT.md)
 
 ---
 
-<img align="right" src="assets/agent.png" width="84" alt="">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/talk-dark.png">
+  <img align="right" width="60" src="assets/talk-light.png" alt="">
+</picture>
 
 ### [Jinbi Lesson AI Agent](https://github.com/desug/jinbi-lesson-ai-agent)
 
-支持多轮查询课时、流水和请假补课规则。**课时数据只读，规则回答附来源**，证据不足时提示人工复核。
+问完「数学还剩几节课」，可以接着问「上次什么时候扣的」。  
+助手只能查课时，不能扣课。查补课规定时会附上出处。
 
-`Python` `RAG` `BM25` `Tool Calling`
+<sub>Python / Tool Calling / RAG / BM25</sub>
 
-[查看源码](https://github.com/desug/jinbi-lesson-ai-agent)　·　[规则检索流程](https://github.com/desug/jinbi-lesson-ai-agent/blob/main/docs/rag-workflow.md)　·　[离线演示](https://github.com/desug/jinbi-lesson-ai-agent/blob/main/docs/demo.md)
+[源码 ↗](https://github.com/desug/jinbi-lesson-ai-agent) · [检索流程](https://github.com/desug/jinbi-lesson-ai-agent/blob/main/docs/rag-workflow.md) · [离线演示](https://github.com/desug/jinbi-lesson-ai-agent/blob/main/docs/demo.md)
 
-> 两个项目都取材于已上线的小程序。公开演示使用虚构数据，可在本地运行。
+> 这两个项目源自已上线的小程序。公开演示用的是虚构数据，可以在本地运行。
 
-## 工程细节
+## 开发笔记
 
 <details>
-<summary><strong>两名管理员同时扣课，如何避免余额和流水对不上？</strong></summary>
+<summary><strong>只剩一节课，两位老师同时点了扣课</strong></summary>
 
-服务层先用 MySQL 行锁锁定该学员对应科目的记录，再校验余额。余额变更、课时流水和必要的缴费记录在同一事务内写入。任何一步失败，整个事务都会回滚。 [查看系统架构 ↗](https://github.com/desug/jinbi-lesson-management/blob/main/docs/ARCHITECTURE.md)
+假设小林的数学课还剩 1 节。两位老师同时操作，如果都读到余额是 1，就可能各记一笔扣课流水。
+
+我用 MySQL 行锁锁住小林的数学课余额记录，再校验余额。第一笔提交后，第二笔读到的余额已经是 0，扣课就会被拒绝。余额、流水和相关缴费记录都在同一个事务里写入，任何一步失败就一起回滚。
+
+[系统架构 ↗](https://github.com/desug/jinbi-lesson-management/blob/main/docs/ARCHITECTURE.md)
 
 </details>
 
 <details>
-<summary><strong>如何让 Agent 能查课时，却不能改课时？</strong></summary>
+<summary><strong>「查一下余额，顺便帮我扣一节」</strong></summary>
 
-课时查询只提供只读工具。每次调用前，服务端都会校验管理员身份、工具白名单和调用参数。即使模型提出了修改课时的请求，也没有可用的写入工具。 [查看离线演示 ↗](https://github.com/desug/jinbi-lesson-ai-agent/blob/main/docs/demo.md)
+查余额可以，扣课得回到管理端操作。
+
+我只给助手接了只读工具。服务端每次都会检查管理员身份、工具白名单和调用参数。即使模型把后半句也当成了指令，它也找不到能扣课的工具。
+
+[离线演示 ↗](https://github.com/desug/jinbi-lesson-ai-agent/blob/main/docs/demo.md)
 
 </details>
 
 <details>
-<summary><strong>请假和补课规则更新后，怎样让回答有据可查？</strong></summary>
+<summary><strong>补课规定改了，旧版还会被搜到吗？</strong></summary>
 
-检索时先按审批状态、生效日期和适用范围筛选规则，再用 BM25 对候选条文排序。回答会附上规则来源，找不到足够证据时则提示管理员人工复核。 [查看检索流程 ↗](https://github.com/desug/jinbi-lesson-ai-agent/blob/main/docs/rag-workflow.md)
+新旧两份规定里可能都有「请假」和「补课」，光看关键词很难分清哪一份还有效。
+
+我先检查审批状态、生效日期和适用范围，再用 BM25 给符合条件的条文排序。回答会标明规则出处，依据不足时，助手会提醒老师人工复核。
+
+[检索流程 ↗](https://github.com/desug/jinbi-lesson-ai-agent/blob/main/docs/rag-workflow.md)
 
 </details>
 
 ## 技术栈
 
-| 方向 | 技术 |
-| --- | --- |
-| 前端与小程序 | UniApp、Vue 2、JavaScript |
-| 后端与数据 | Python、FastAPI、SQLAlchemy、MySQL、Alembic |
-| AI 与检索 | Tool Calling、RAG、BM25 |
-| 测试与持续集成 | pytest、GitHub Actions |
+除了管理员端、学生端和业务 API，我还做了数据库迁移、回归测试和部署验证。
+
+- **小程序**　UniApp、Vue 2、JavaScript
+- **API 与数据库**　Python、FastAPI、SQLAlchemy、MySQL、Alembic
+- **测试与持续集成**　pytest、GitHub Actions
+- **AI 与检索**　Tool Calling、RAG、BM25
